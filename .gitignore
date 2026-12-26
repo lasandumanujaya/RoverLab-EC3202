@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+*.o
+*.exe
+*.zip
+.env
+.env.*
+/rover
+/qa/core
+/qa/reference
+/qa/*.png
+/qa/browser/
