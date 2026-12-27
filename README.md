@@ -6,6 +6,10 @@ Rover Lab is an interactive 5×5 navigation simulator. Watch the linked list, qu
 
 Open **index.html** in Chrome, Edge or Firefox. It works offline with the compiled C++ engine embedded in the page. Refreshing restores the demo. Route and sensor data live in each browser tab.
 
+## Simple academic version
+
+For viva practice, use the [academic console version](academic/README.md). It keeps Linked List, Queue, Stack, BST and BFS, with fewer features and no WebAssembly. The full GUI remains unchanged.
+
 ## A one-minute demonstration
 
 1. Select **Load Demo** and **Run route**. Watch the queue consume 75, 35 and 12 cm in that order. The rover moves to cell 2, slows at 3 and stops before 8. The BST now includes 8. The stack still ends at 3.
