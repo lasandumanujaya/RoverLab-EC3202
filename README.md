@@ -15,7 +15,13 @@ Open **index.html** in Chrome, Edge or Firefox. It works offline with the compil
 
 ## What runs where
 
-- **engine.h / engine.cpp** implement a singly linked route, a circular sensor queue, an obstacle BST with inorder traversal and deletion, and a stack of positions with their pending waypoint indices. A second queue supports BFS. Each grid edge is one move. BFS minimizes moves for each leg, while the waypoint order stays fixed.
+- **RouteList.h** implements the singly linked list for waypoints (append, remove, traverse).
+- **SensorQueue.h** implements the circular FIFO queue.
+- **ObstacleTree.h** implements the BST (insert, search, delete, inorder).
+- **MovementStack.h** implements the LIFO movement history.
+- **PathFinder.h** implements BFS using the queue. Each grid edge costs one move; waypoint order stays fixed.
+- **Grid.h** defines the 5×5 grid and capacities.
+- **engine.cpp** brings these parts together and exposes state to the interface. **engine.h** defines the operation and result names. Start with the individual headers before reading the controller.
 - **main.cpp** provides the console UI. Use 9 to load the example, 10 twice to run it, 7 to go back and 11 to exit.
 - **ui.html** draws the controls, grid and structures. It calls the C++ functions command and readState through WebAssembly. The generated **index.html** includes this engine. Use the template for edits.
 - **server.js** and **package.json** serve the page on Azure App Service. Run `node server.js` locally at http://localhost:8080. No database or external assets are needed.

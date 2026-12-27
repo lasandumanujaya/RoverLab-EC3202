@@ -1,20 +1,8 @@
 #include "engine.h"
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
 using namespace std;
-
-bool readNumber(const string& prompt, int& number) {
-    string line;
-    while (cout << prompt && getline(cin, line)) {
-        istringstream input(line);
-        char extra;
-        if ((input >> number) && !(input >> extra)) return true;
-        cout << "Enter one integer.\n";
-    }
-    return false;
-}
 
 void showList(const string& title, int countKey, int itemKey) {
     cout << title;
@@ -73,11 +61,14 @@ int main() {
              << "10 Auto navigate    11 Exit                0 Clear all\n";
 
         int op, value = 0;
-        if (!readNumber("Choice > ", op) || op == 11) break;
+        cout << "Choice > ";
+        if (!(cin >> op) || op == 11) break;
         if (op == AddWaypoint || op == RemoveWaypoint || op == ToggleObstacle) {
-            if (!readNumber("Cell ID (1-25) > ", value)) break;
+            cout << "Cell ID (1-25) > ";
+            if (!(cin >> value)) break;
         } else if (op == Enqueue) {
-            if (!readNumber("Distance in cm (0-999) > ", value)) break;
+            cout << "Distance in cm (0-999) > ";
+            if (!(cin >> value)) break;
         }
 
         if (op == 10) {
