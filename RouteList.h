@@ -1,6 +1,5 @@
 #pragma once
 #include "Grid.h"
-#include "engine.h"
 
 class RouteList {
     class Waypoint {
@@ -28,27 +27,26 @@ public:
         return p->id;
     }
 
-    int append(int id) {
+    bool append(int id) {
         Waypoint* p = head;
         while (p->next) {
-            if (p->id == id) return DuplicateWaypoint;
+            if (p->id == id) return false;
             p = p->next;
         }
-        if (p->id == id) return DuplicateWaypoint;
+        if (p->id == id) return false;
 
         nodes[id] = {id, nullptr};
         p->next = &nodes[id];
         length++;
-        return Success;
+        return true;
     }
 
-    int remove(int id) {
-        if (id == 1) return ProtectedCell;
+    bool remove(int id) {
         Waypoint* p = head;
         while (p->next && p->next->id != id) p = p->next;
-        if (!p->next) return MissingWaypoint;
+        if (!p->next) return false;
         p->next = p->next->next;
         length--;
-        return Success;
+        return true;
     }
 };

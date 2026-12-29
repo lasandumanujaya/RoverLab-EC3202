@@ -3,10 +3,10 @@
 
 class Queue {
     int data[QueueCapacity];
-    int front;
+    int front = 0;
 
 public:
-    int length;
+    int length = 0;
 
     void clear() { front = length = 0; }
 

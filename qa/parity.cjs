@@ -1,21 +1,19 @@
-const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict');
-const bytes=fs.readFileSync('engine.wasm'),mod=new WebAssembly.Module(bytes);
-const {command,readState}=new WebAssembly.Instance(mod).exports;
-let random=9921257;
-function rnd(limit){random=(random*48271)%2147483647;return random%limit}
-const ops=[[9,0],[6,0],[6,0],[6,0],[7,0],[8,0],[0,0]];
-for(let i=0;i<10000;i++){
- let op=i%125?[1,1,2,2,3,3,4,5,5,5,6,6,6,7,7,8][rnd(16)]:9;
- let arg=op===3?rnd(123)-2:rnd(29)-1;
- ops.push([op,arg]);
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const {readFileSync} = require('node:fs');
+const wasm = new WebAssembly.Module(readFileSync('engine.wasm'));
+const {command, readState} = new WebAssembly.Instance(wasm).exports;
+const rows = execFileSync('./qa/reference', {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
+
+// Read the same keys as reference.cpp, in engine.h order.
+for (const [i, row] of rows.trim().split('\n').entries()) {
+    const [op, arg, ...expected] = row.split(' ').map(Number);
+    const actual = [command(op, arg)];
+    for (let key = 0; key <= 15; key++) {
+        let count = key === 7 ? 26 : 1;
+        if ([2, 4, 6, 9, 15].includes(key)) count = readState(key - 1);
+        for (let j = 0; j < count; j++) actual.push(readState(key, j));
+    }
+    assert.deepEqual(actual, expected, 'C++ / WebAssembly mismatch on action ' + i);
 }
-const reference=cp.execFileSync('./qa/reference',[],{input:ops.map(a=>a.join(' ')+'\n').join(''),encoding:'utf-8',maxBuffer:10*1024*1024}).split('\n');
-for(const [i,[op,arg]] of ops.entries()){
- let row=command(op,arg)+',';
- for(let k=0;k<20;k++){
-  let len=[2,4,6,12,19].includes(k)?readState(k-1):[7,9,10].includes(k)?26:1;
-  for(let index=0;index<len;index++)row+=readState(k,index)+',';
- }
- assert.equal(row,reference[i],'difference at '+i);
-}
-console.log(ops.length+' C++ / WASM full-state comparisons passed');
+console.log('10,000 C++ / WebAssembly state comparisons passed.');

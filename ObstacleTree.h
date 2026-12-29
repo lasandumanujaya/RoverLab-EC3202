@@ -35,6 +35,7 @@ class ObstacleTree {
         else {
             if (!p->left) return p->right;
             if (!p->right) return p->left;
+            // Two children: replace this node with its inorder successor.
             Node* next = p->right;
             while (next->left) next = next->left;
             next->right = erase(p->right, next->id);
@@ -56,14 +57,6 @@ public:
     bool contains(int id) const { return find(root, id) != nullptr; }
     void add(int id) { root = insert(root, id); }
     void remove(int id) { root = erase(root, id); }
-    int rootId() const { return root ? root->id : 0; }
-
-    int child(int id, bool right) const {
-        Node* p = find(root, id);
-        if (!p) return 0;
-        p = right ? p->right : p->left;
-        return p ? p->id : 0;
-    }
 
     int sorted(int ids[]) const {
         int count = 0;

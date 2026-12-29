@@ -2,256 +2,86 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Plan a route on a 5×5 grid and explore a linked list, sensor queue, obstacle tree and movement stack powered by C++ and WebAssembly.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rover Lab · EC3202</title>
 <link rel="icon" href="data:,">
-<title>Rover Lab · Robot Navigation</title>
 <style>
-*{box-sizing:border-box}
-:root{--ink:#152638;--muted:#596b7f;--rule:#dce4eb;--green:#04765d;--mint:#6ee5b7;--map:#122636;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
-body{margin:0;background:#f2f5f8;color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
-button{font-weight:600;display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;background:white;border-radius:10px;border:1px solid #d8e0e7;padding:9px 13px;transition:background .15s,border-color .15s,color .15s;white-space:nowrap;touch-action:manipulation}
-button:hover:not(:disabled){background:#eff5f8;border-color:#bcc9d3}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #47a3ff;outline-offset:2px}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{cursor:default;opacity:.48}
-svg{display:block}
-.i{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
-h1,h2,p{margin:0}
-h1{font-weight:750;font-size:22px;letter-spacing:-.85px}
-h2{font-size:16px;letter-spacing:-.35px;font-weight:700;display:flex;align-items:center;gap:9px}
-.wrap{width:min(1180px,95%);margin:auto}
-header{background:white;border-bottom:1px solid var(--rule)}
-header .wrap, .line,.tools,.controls,.toolbar,.legend,.flex,.name{display:flex;align-items:center}
-header .wrap,.line,.toolbar{justify-content:space-between}
-header .wrap{min-height:74px;gap:14px}
-.name{gap:11px}
-.brand{display:grid;place-items:center;background:var(--map);color:var(--mint);width:39px;height:39px;border-radius:12px}
-.course{font-size:14px;color:var(--muted);border-left:1px solid #ced9e4;padding:3px 0 3px 15px;margin-left:6px}
-.tools{gap:9px}
-.ghost{background:transparent;border-color:transparent}
-.tools button{font-size:13px}
-main.wrap{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:22px;align-items:start;padding:24px 0}
-.panel,.card{background:white;border:1px solid var(--rule);border-radius:19px;box-shadow:0 3px 6px #12243404,0 1px 2px #12243405;min-width:0}
-.panel{overflow:hidden}
-.maparea{background:radial-gradient(ellipse at 70% -35%,#244758,transparent 72%),var(--map);color:#fff;padding:19px 24px 14px}
-.toolbar{gap:10px;margin-bottom:14px}
-.mapTitle{display:flex;gap:8px;align-items:center;font-size:17px}
-.mapTitle .i{color:var(--mint);width:20px;height:20px}
-.switch{display:flex;align-items:center;background:#0a1a28aa;padding:4px;border-radius:11px;gap:3px}
-.switch button{font-size:13px;font-weight:550;color:#b8cbd8;border:0;background:transparent;padding:7px 10px;border-radius:8px;gap:5px}
-.switch button:hover:not(:disabled){background:#2f4758}
-.switch button[aria-pressed=true]{background:#e8fff6;color:#075744}
-.switch #obstacle[aria-pressed=true]{background:#ffefdc;color:#8b3d0b}
-.switch .i{width:16px;height:16px}
-.field{width:100%;height:clamp(360px,50vh,500px);position:relative;isolation:isolate}
-#grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}
-.cell{position:relative;border-radius:11px;display:block;margin:3px;padding:0;background:#213a4c;border:1px solid #355063;color:#aec1cd;font:600 12px var(--mono);overflow:visible}
-.cell::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;border-radius:50%;background:#456174}
-.cell:hover:not(:disabled){background:#375869;border-color:#8edfd0}
-.cell:not(:disabled):active{transform:none}
-.cell:disabled{opacity:1}
-.cell.planned{background:#21494d;border-color:#366261}
-.cell.visited{background:#205550;border-color:#358675}
-.cell.stop{background:#20554f;border-color:#46967e}
-.cell.current{background:#236457;border-color:#68dbad}
-.cell.block{background:#463c39;border-color:#83553c}
-.cell.stranded{background:#573b33;border-color:#ed9d5c}
-.num{position:absolute;top:8px;left:9px;font-size:12px;line-height:1;z-index:3}
-.stop .num,.current .num{color:#c2ffe6}
-.block .num{color:#ffd2ad}
-#path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-.target,.unit{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
-.target{width:19px;height:19px;background:#1c514c;border:4px solid #72e1b0;border-radius:50%;box-shadow:0 0 0 3px #21484b}
-.block .target{width:10px;height:10px;top:10px;left:auto;right:0;border:2px solid #ffdfaf;background:#e87334;box-shadow:none}
-.unit{height:68%;max-width:65%;top:54%;filter:drop-shadow(0px 3px 2px #06151f30)}
-.flag{height:79%;top:51%}
-#bot{width:19%;height:18%;position:absolute;pointer-events:none;z-index:4;display:grid;place-items:center;transform:translate(-50%,-51%);transition:top .4s cubic-bezier(.22,.78,.35,1),left .4s cubic-bezier(.22,.78,.35,1)}
-#bot svg{position:absolute;width:80%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #04171750)}
-#bot.slow{transition-duration:.85s}
-#bot.snap{transition:none}
-.legend{justify-content:center;gap:20px;color:#d2e0e9;font-size:12px;margin:12px 0 0}
-.legend span{display:flex;align-items:center;gap:6px}
-.dash{width:20px;border-top:2px dashed #72cfab}
-.dot{border:2px solid var(--mint);width:11px;height:11px;border-radius:50%}
-.legend svg{width:18px;height:18px}
-.bottom{padding:17px 22px 19px}
-.controls{gap:9px;margin-bottom:15px}
-.controls button{flex:auto;min-height:43px}
-.controls button.square{flex:0 0 44px;padding:8px}
-button.primary{color:white;background:var(--green);border-color:var(--green);font-weight:650}
-button.primary:hover:not(:disabled){background:#005e4a;border-color:#005e4a}
-.controls .primary{flex-grow:2;min-width:120px}
-.controls .primary .i,.filled{fill:currentColor;stroke:none}
-#notice{font-size:13px;display:flex;gap:11px;align-items:baseline;min-height:38px;color:#47586b}
-#status{display:inline-flex;align-items:center;gap:6px;color:#0a7255;font-size:12px;line-height:1;font-weight:650;background:#e1f8ee;padding:7px 10px;border-radius:40px;flex:none}
-#status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-#status.warn{color:#9d470f;background:#fff0d9}
-#status.err{color:#ab2c30;background:#ffe7e8}
-#status.busy{color:#255baf;background:#e4f1ff}
-aside{min-width:0;display:grid;gap:13px}
-.card{padding:17px 20px;border-radius:16px}
-.card .line{gap:8px}
-.card h2 .i{width:29px;height:29px;padding:5px;border-radius:9px;background:var(--tint);color:var(--accent)}
-.kind{font-size:12px;color:var(--muted);font-weight:550}
-.role{font-size:12px;color:var(--muted)}
-.role strong{font-weight:700;color:#344557}
-.routeCard{--tint:#d9f7ec;--accent:#067359}
-.sensorCard{--tint:#e3efff;--accent:#235dab}
-.treeCard{--tint:#ffeedb;--accent:#a8540b;display:flex;flex-direction:column}
-.stackCard{--tint:#ede8fe;--accent:#6749af}
-.chain{display:flex;align-items:center;gap:7px;padding:12px 2px 10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d1dce5 transparent}
-.node{display:flex;align-items:center;justify-content:center;min-width:37px;height:34px;padding:0 8px;flex:none;border-radius:9px;background:var(--tint);color:var(--accent);font:600 15px var(--mono);border:1px solid transparent}
-.node.active{background:var(--accent);color:#fff}
-button.node:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
-.chain .i{color:#96a9b7;width:17px}
-.chain .empty{color:var(--muted);font-size:13px;min-height:34px;display:flex;align-items:center}
-.now{font-size:11px;letter-spacing:.3px;color:var(--accent);text-transform:uppercase;font-weight:700}
-#queue .node{font-size:14px;font-family:var(--mono);padding:0 10px}
-#queue .node small{margin-left:4px;font-family:inherit;font-size:11px;font-weight:500}
-#queue .node.alert{color:#a0332f;background:#ffe6e3}
-#queue .node.yellow{background:#fff1cf;color:#895211}
-#queue .node:nth-child(2){border-color:currentColor}
-#sensorForm{display:flex;gap:8px;align-items:center;margin-top:3px}
-#sensorForm label{position:relative;flex:1;min-width:79px}
-#sensorForm input{width:100%;height:38px;background:white;border-radius:9px;border:1px solid #ced8e1;padding:7px 26px 7px 10px;font-size:14px}
-#sensorForm label span{position:absolute;right:10px;top:9px;color:var(--muted);font-size:13px;pointer-events:none}
-#sensorForm button{height:38px;font-size:13px;padding:8px 13px}
-#sensorForm .i{width:16px;height:16px}
-#sensorForm .blue{background:#f0f6ff;border-color:#c9dffb;color:#1f5398}
-#sensorForm .blue:hover:not(:disabled){background:#daebff}
-.smallline{margin-top:9px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
-#tree{overflow:auto;max-height:190px;scrollbar-width:thin;scrollbar-color:#cfd8df transparent;margin:8px 0 4px;min-height:112px;display:grid;align-items:center}
-#tree>svg{margin:0 auto}
-#tree .empty{text-align:center;color:var(--muted);font-size:13px}
-#inorder{color:#733b0c;font:600 13px/1.5 var(--mono);word-spacing:3px;overflow-wrap:anywhere}
-.stackCard .chain{gap:5px}
-#stack .node{border-radius:7px;height:32px}
-#stack .now{margin:0 3px}
-#stack .i{width:16px;color:var(--accent)}
-.stackCard .role,.routeCard .role{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
-dialog{width:min(480px,92vw);max-height:90vh;overflow:auto;border:none;border-radius:20px;padding:24px;color:var(--ink);box-shadow:0 20px 100px #081a314a}
-dialog::backdrop{background:#0a1c2a80}
-dialog h2{font-size:20px}
-dialog .line{margin-bottom:15px}
-dialog p{font-size:14px;line-height:1.6;color:#46596d;margin-bottom:13px}
-dialog p strong{color:var(--ink)}
-dialog button.primary{width:100%;margin-top:7px}
-@media(min-width:961px) and (min-height:860px){
-  .card{padding:19px 22px}
-  aside{gap:16px}
-  .chain{padding-block:15px 12px}
-  .maparea{padding:22px 25px 17px}
-  .bottom{padding:20px 24px 16px}
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1030px; padding:0 24px; background:#f3f6f7; color:#162f3b; font:15px/1.5 system-ui,sans-serif }
+header,nav,form,h2,.actions,.tools { display:flex; align-items:center; gap:8px }
+header { padding:24px 0 }
+h1 { font-size:25px; margin:0 auto 0 0; letter-spacing:-1px }
+h2 { font-size:16px; margin:0; justify-content:space-between }
+small { color:#526976; font-size:13px; font-weight:400 }
+button,input { font:inherit; border:1px solid #cdd8dc; border-radius:8px; background:white; padding:9px 14px; color:inherit }
+button { font-weight:600; cursor:pointer; touch-action:manipulation }
+button:hover { background:#eaf3f2 }
+button:disabled { opacity:.45; cursor:default }
+:focus-visible { outline:3px solid #159eee; outline-offset:2px }
+main { display:grid; grid-template-columns:1.15fr 1fr; gap:24px; margin-bottom:24px; align-items:start }
+section,aside { min-width:0; border:1px solid #dae3e6; border-radius:16px; background:white }
+.map { padding:18px; background:#122c3b; color:white; border-radius:15px 15px 0 0 }
+.tools { justify-content:space-between; font-weight:600 }
+nav { gap:2px; background:#0a1f2b; padding:4px; border-radius:10px }
+nav button { font-size:14px; background:transparent; border:0; padding:8px 12px; color:#c8d8df }
+nav button:hover { background:#294756 }
+nav [aria-pressed=true] { background:#d4f7e8; color:#105e4e }
+#obstacle[aria-pressed=true] { background:#ffead5; color:#833907 }
+#grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin:15px 0 10px }
+#grid button { height:clamp(66px,10vh,88px); background:#203e50; border:1px solid #365564; padding:0; position:relative }
+#grid button:hover { border-color:white }
+#grid span { position:absolute; left:7px; top:4px; font-size:12px; color:#d8e7ed }
+#grid .path { background:#195550; border-color:#438176 }
+#grid .path::before { content:""; display:block; margin:auto; background:#7be6bf; width:7px; height:7px; border-radius:50% }
+#grid .stop::after { content:""; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:14px; height:14px; border-radius:50%; border:3px solid #87f0cc }
+#grid .blocked { background:#4b3a35; border-color:#805b46 }
+#grid .blocked.stop::after { left:82%; top:17%; width:6px; height:6px; border-width:2px }
+#grid svg { position:absolute; inset:17% 15% 7%; width:70%; height:76% }
+.legend { text-align:center; color:#d4e4ea; font-size:13px; word-spacing:3px }
+.legend b { color:#87f0cc }
+.legend svg { width:18px; height:19px; vertical-align:middle }
+.actions { padding:16px 16px 0 }
+.actions button { flex:1 }
+#run,#queueAdd { background:#076c57; color:white; border-color:transparent }
+#run:hover,#queueAdd:hover { background:#055442 }
+#status { margin:12px 16px; min-height:42px; font-size:14px; color:#354f5c }
+aside { padding:0 22px }
+article { padding:20px 0 }
+article+article { border-top:1px solid #e1e9eb }
+.values { color:#405965; display:flex; align-items:center; gap:7px; overflow:auto; min-height:42px; margin:10px 0 5px; font-size:14px }
+.values b { white-space:nowrap; background:#edf2f5; padding:7px 10px; border-radius:7px; font:600 15px monospace }
+.values .active { background:#d4f7e8; color:#085746 }
+#inorder b,.values .danger { background:#ffead5; color:#833907 }
+form { margin:10px 0 }
+input { width:0; flex:1; font-size:16px }
+@media (max-width:800px) {
+ body { max-width:560px; padding:0 12px }
+ main { grid-template-columns:100%; gap:14px }
+ header { padding:14px 0 }
+ h1 { font-size:21px }
+ button { padding:9px; font-size:14px }
+ .map,.actions { padding:12px }
+ .actions { padding-bottom:0 }
+ #grid button { height:clamp(48px,16vw,86px) }
+ #grid span { font-size:11px; top:2px; left:4px }
+ #grid svg { inset:22% 20% 4%; width:60%; height:74% }
+ aside { padding:0 14px }
+ article { padding:15px 0 }
 }
-@media(max-height:820px) and (min-width:901px){
-  header .wrap{min-height:62px}
-  main.wrap{padding:16px 0;gap:16px}
-  .card{padding:12px 17px}
-  aside{gap:11px}
-  .chain{padding-block:9px 7px}
-  .smallline{margin-top:7px}
-  .maparea{padding:15px 20px 12px}
-  .toolbar{margin-bottom:10px}
-  .bottom{padding:14px 18px 9px}
-  .controls{margin-bottom:12px}
-  .field{height:clamp(335px,49vh,400px)}
-  #tree{max-height:147px;min-height:110px;margin:4px 0 0}
+@media (max-width:410px) {
+ .tools strong { display:none }
+ nav { width:100% }
+ nav button { flex:1 }
+ .actions button { padding-inline:4px }
+ .legend,small { font-size:12px }
+ .values { gap:4px }
+ .values b { padding-inline:8px }
 }
-@media(max-width:1050px){
-  .maparea{padding-inline:15px}.controls{gap:6px}.controls button{padding-inline:10px}
-  .switch button{padding-inline:8px}.legend{gap:14px}
-  .card{padding-inline:15px}#sensorForm button{padding-inline:10px}.bottom{padding-inline:15px}
-  .num{top:6px;left:6px;font-size:11px}
-}
-@media(max-width:900px){
-  .wrap{max-width:680px}
-  .course{display:none}
-  main.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:15px 0}
-  .field{height:clamp(295px,78vw,510px)}
-  .bottom{padding-bottom:11px}
-  .card{padding:17px 18px}
-  .name{gap:8px}
-  .tools{gap:6px}
-}
-@media(max-width:575px){
-  .wrap{width:calc(100% - 24px)}
-  header .wrap{min-height:62px;gap:6px}
-  h1{font-size:19px}.brand{height:32px;width:32px;border-radius:10px}.brand svg{width:23px}
-  .tools button{padding:8px;gap:5px;font-size:12px}
-  .long{display:none}
-  .tools .i{width:16px;height:16px}
-  .maparea{padding:12px 10px}
-  .toolbar{gap:6px;margin-bottom:9px;padding-inline:3px}
-  .mapTitle{font-size:15px}
-  .switch{padding:3px}.switch button{font-size:12px;padding:7px}
-  .switch .i,.mapTitle .i{display:none}
-  .legend{font-size:11px;gap:12px}.legend span{gap:4px}
-  .field{height:clamp(252px,84vw,430px)}
-  .cell{margin:2px;border-radius:9px}
-  .num{font-size:10px;top:5px;left:5px}
-  .target{width:15px;height:15px;border-width:3px}
-  .unit{top:56%;height:64%}
-  #bot svg{width:77%;height:88%;transform:translateY(4%)}
-  .bottom{padding:13px 12px 9px}
-  .controls{gap:6px;margin-bottom:12px}
-  .controls button{font-size:13px;padding:8px;gap:5px}
-  .controls .primary{min-width:82px}.controls button.square{flex-basis:37px}
-  .controls .i{width:15px}.card{padding:15px}
-  #notice{font-size:12px;gap:8px}
-  .card h2{font-size:15px;gap:7px}
-  .role,.kind,.smallline{font-size:11px}
-  .chain{gap:5px}#sensorForm{gap:6px}#sensorForm input{font-size:16px}
-}
-@media(max-width:385px){
-  .legend{gap:8px;font-size:10px}
-  .num{top:3px;left:3px;font-size:9px}
-  .switch button{padding:7px 5px;font-size:11px}
-  .smallhide{display:none}
-  .mapTitle{font-size:13px}
-  .card{padding:12px}.tools button{padding:7px}
-  .controls button{padding-inline:6px}.chain .i{width:13px}
-}
-@media(min-width:901px){
-  .field{height:461px}
-}
-@media(min-width:901px) and (max-height:820px){
-  .field{height:clamp(353px,calc(100vh - 325px),423px)}
-}
-@media(min-width:961px) and (min-height:860px){
-  .field{height:505px}
-}
-@media(max-width:370px){
-  .controls button:not(.square) .i,.tools #clear .i{display:none}
-  .name{gap:5px}.name h1{white-space:nowrap;font-size:16px}
-  .controls button{font-size:12px}.controls .primary{min-width:69px}
-  .tools button{padding-inline:5px}
-  .node{min-width:33px;padding:0 6px}
-  .chain{gap:4px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
-<symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 4.4 2.6C12 12.3 12 12.6 12 14M12 17h.01"/></symbol>
-<symbol id="i-rewind" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-<symbol id="i-clear" viewBox="0 0 24 24"><path d="m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3Zm4-4 8 8m-6 4h12"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
-<symbol id="i-cone" viewBox="0 0 24 24"><path d="M3 20h18M6 20l5-16h2l5 16M9 10h6m-8 5h10"/></symbol>
-<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-<symbol id="i-sensor" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
-<symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
-<symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v3"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.6-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20Z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></symbol>
-<symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5v14l11-7ZM19 5v14"/></symbol>
 <symbol id="cone" viewBox="0 0 60 64">
 <ellipse cx="30" cy="56" rx="24" ry="6" fill="#15202c" opacity=".6"/>
 <path d="M11 44h38l8 7v5l-27 6-27-6v-5z" fill="#a04824"/>
@@ -261,7 +91,6 @@ dialog button.primary{width:100%;margin-top:7px}
 <path d="M30 5q3 41 0 47l-12-2L28 6Z" fill="white" opacity=".23"/>
 <path d="m34 6 14 43-9 2Z" fill="#6d2407" opacity=".21"/>
 </symbol>
-<symbol id="flag" viewBox="0 0 60 64"><ellipse cx="28" cy="55" rx="21" ry="6" fill="#183c38"/><ellipse cx="26" cy="53" rx="16" ry="4" fill="#4aa588"/><path d="M20 53V8" stroke="#d8fff2" stroke-width="4" stroke-linecap="round"/><path d="M22 10q9-6 18-2t14 0v24q-6 4-14 0t-18 2Z" fill="#f4fff9"/><path d="M22 10q4-3 8-3v8l-8 3v8l8-3v8l-8 3ZM30 15h8V7l8 2v8l-8-2v8h-8ZM46 17l8-1v8l-8 1v8l-8-2v-8l8 2Z" fill="#173346"/></symbol>
 <linearGradient id="shell" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".75" stop-color="#e7f4fa"/><stop offset="1" stop-color="#a9bed1"/></linearGradient>
 <symbol id="rover" viewBox="0 0 100 100">
 <ellipse cx="50" cy="89" rx="44" ry="8" fill="#071f25" opacity=".48"/>
@@ -279,242 +108,182 @@ dialog button.primary{width:100%;margin-top:7px}
 </symbol>
 </defs>
 </svg>
-<header><div class="wrap">
- <div class="name"><span class="brand"><svg width="29" height="29"><use href="#rover"/></svg></span><h1>Rover Lab</h1><span class="course">EC3202 &nbsp; / &nbsp; Robot Navigation</span></div>
- <div class="tools">
-  <button class="ghost" id="guide" aria-label="Quick guide" title="Quick guide"><svg class="i"><use href="#i-book"/></svg><span class="long">Guide</span></button>
-  <button id="demo"><svg class="i"><use href="#i-rewind"/></svg><span><span class="long">Load </span>Demo</span></button>
-  <button id="clear"><svg class="i"><use href="#i-clear"/></svg><span>Clear<span class="long"> map</span></span></button>
- </div>
-</div></header>
-<main class="wrap">
-<section class="panel" aria-label="Navigation simulator">
- <div class="maparea">
-  <div class="toolbar">
-   <h2 class="mapTitle"><svg class="i"><use href="#i-grid"/></svg>Navigation map</h2>
-   <div class="switch" role="group" aria-label="Edit map">
-    <button id="waypoint" aria-pressed="true"><svg class="i"><use href="#i-pin"/></svg>Waypoints</button>
-    <button id="obstacle" aria-pressed="false"><svg class="i"><use href="#i-cone"/></svg>Obstacles</button>
-   </div>
-  </div>
-  <div class="field">
-   <div id="grid" role="group" aria-label="Map cells"></div>
-   <svg id="path" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <div id="bot" class="snap" aria-hidden="true"><svg><use href="#rover"/></svg></div>
-  </div>
-  <div class="legend">
-   <span><i class="dash"></i>Path</span><span><i class="dot"></i>Waypoint</span>
-   <span><svg><use href="#cone"/></svg>Obstacle</span><span><svg><use href="#flag"/></svg>Finish</span>
-  </div>
- </div>
- <div class="bottom">
-  <div class="controls">
-   <button id="run" class="primary">Run route</button>
-   <button id="step" title="Move one cell"><svg class="i"><use href="#i-step"/></svg>Step</button>
-   <button id="back" title="Backtrack one cell"><svg class="i"><use href="#i-back"/></svg>Backtrack</button>
-   <button class="square" id="rewind" title="Restart route and clear sensor queue" aria-label="Restart route and clear sensor queue"><svg class="i"><use href="#i-rewind"/></svg></button>
-  </div>
-  <div id="notice" role="status" aria-live="polite"><span id="status">Starting</span><p id="message">Loading the navigation engine…</p></div>
- </div>
-</section>
-<aside aria-label="Live data structures">
- <section class="card routeCard">
-  <div class="line"><h2><svg class="i"><use href="#i-route"/></svg>Route</h2><span class="kind">Linked list</span></div>
-  <div id="route" class="chain"></div>
-  <div class="role"><span id="wayCount"></span><span id="next"></span></div>
- </section>
- <section class="card sensorCard">
-  <div class="line"><h2><svg class="i"><use href="#i-sensor"/></svg>Sensor readings</h2><span class="kind">Queue · FIFO</span></div>
-  <div class="chain" id="queue"></div>
-  <form id="sensorForm">
-   <label><input type="text" inputmode="numeric" id="cm" autocomplete="off" placeholder="0–999" aria-label="Distance in centimetres"><span>cm</span></label>
-   <button id="queueAdd" type="submit" class="blue"><svg class="i"><use href="#i-plus"/></svg>Add<span class="long"> reading</span></button>
-   <button id="process" type="button" title="Process the oldest reading without moving">Process<svg class="i smallhide"><use href="#i-arrow"/></svg></button>
-  </form>
-  <div class="smallline"><span>0–20 stop &nbsp; · &nbsp; 21–50 slow &nbsp; · &nbsp; 51+ safe</span><span id="last"></span></div>
- </section>
- <section class="card treeCard">
-  <div class="line"><h2><svg class="i"><use href="#i-tree"/></svg>Obstacles</h2><span class="kind">Binary search tree</span></div>
-  <div id="tree"></div>
-  <div class="smallline"><span>Inorder traversal</span><span id="inorder"></span></div>
- </section>
- <section class="card stackCard">
-  <div class="line"><h2><svg class="i"><use href="#i-stack"/></svg>Movement history</h2><span class="kind">Stack · LIFO</span></div>
-  <div class="chain" id="stack"></div>
-  <div class="role"><span id="current"></span><span id="moves"></span></div>
- </section>
-</aside>
+<header>
+  <h1>Rover Lab</h1>
+  <button id="demo">Load demo</button>
+  <button id="clear">Clear</button>
+</header>
+<main>
+  <section aria-label="Navigation simulator">
+    <div class="map">
+      <div class="tools">
+        <strong>Edit map</strong>
+        <nav aria-label="Map editing mode">
+          <button id="waypoint" aria-pressed="true">Waypoints</button>
+          <button id="obstacle" aria-pressed="false">Obstacles</button>
+        </nav>
+      </div>
+      <div id="grid" role="group" aria-label="Tap a cell to add or remove the selected item"></div>
+      <div class="legend"><b>●</b> Path &nbsp; <b>◯</b> Waypoint &nbsp; <svg aria-hidden="true"><use href="#cone"/></svg> Obstacle</div>
+    </div>
+    <div class="actions">
+      <button id="run">Run</button>
+      <button id="step">Step</button>
+      <button id="back">Backtrack</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <aside aria-label="Live data structures">
+    <article>
+      <h2>Route <small>Linked list</small></h2>
+      <div id="route" class="values"></div>
+      <small id="target"></small>
+    </article>
+    <article>
+      <h2>Sensor readings <small>Queue · FIFO</small></h2>
+      <div id="queue" class="values"></div>
+      <form id="sensorForm">
+        <input type="number" id="cm" min="0" max="999" required inputmode="numeric" placeholder="Distance (cm)" aria-label="Distance in centimetres">
+        <button id="queueAdd">Add reading</button>
+      </form>
+      <small>0–20 cm stops the rover. Above 20 cm it moves.</small>
+    </article>
+    <article>
+      <h2>Obstacles <small>BST · Inorder</small></h2>
+      <div id="inorder" class="values"></div>
+    </article>
+    <article>
+      <h2>Movement history <small>Stack · LIFO</small></h2>
+      <div id="stack" class="values"></div>
+      <small id="current"></small>
+    </article>
+  </aside>
 </main>
-<dialog id="help" aria-label="Quick guide">
-<div class="line"><h2>Quick guide</h2><button class="ghost" aria-label="Close guide" onclick="this.closest('dialog').close()">✕</button></div>
-<p><strong>Try the demo.</strong> Run the route. The third reading is 12 cm, so the rover stops and maps a cone. Press Run again to take a detour.</p>
-<p><strong>Build a route.</strong> Clear the map to start at cell 1. Select Waypoints and tap cells in order. Tap a waypoint again to remove it. Editing the list returns the rover to cell 1.</p>
-<p><strong>Place obstacles.</strong> Select Obstacles, then tap a cell to add or remove a cone. Cells in movement history are protected. A blocked waypoint must be cleared before the rover can visit it.</p>
-<p><strong>Navigate.</strong> The rover finds a shortest path with BFS, moving one cell at a time horizontally or vertically. Step takes one move. Backtrack pops one position from the stack.</p>
-<p><strong>Test the sensor.</strong> Each move takes the oldest queued reading. Process checks the next cell without moving. A reading of 20 cm or less blocks it, 21–50 cm slows the rover, and above 50 cm is safe.</p>
-<p><strong>Restart.</strong> The circular arrow beside Backtrack clears the sensor queue and movement history while keeping the route and obstacles.</p>
-<button class="primary" onclick="this.closest('dialog').close()">Got it</button>
-</dialog>
 <script>/*ENGINE*/</script>
 <script>
-(()=>{
-const el=id=>document.getElementById(id);
-const icon=id=>'<svg class="i" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
-const picture=(id,cls='')=>'<svg aria-hidden="true" class="unit '+cls+'"><use href="#'+id+'"/></svg>';
-const read=(key,i=0)=>readState(key,i);
-const list=key=>Array.from({length:read(key)},(_,i)=>read(key+1,i));
-let route=[],running=false,timer,mode='waypoint';
-const cells=[];
-for(let n=1;n<=25;n++){
- const button=document.createElement('button');
- button.id='cell-'+n;
- button.onclick=()=>act(mode==='obstacle'?5:route.includes(n)?2:1,n);
- el('grid').append(button);
- cells[n]=button;
+// These numbers follow the enums in engine.h.
+const Reset=0, AddWaypoint=1, RemoveWaypoint=2, Enqueue=3, ToggleObstacle=4, Step=5, Backtrack=6, Demo=7;
+const Moved=1, ObstacleDetected=2, Invalid=5, ProtectedCell=6;
+const Current=0, RouteLength=1, QueueLength=3, HistoryLength=5, IsObstacle=7, TreeSize=8;
+const Target=10, NextCell=11, LastDistance=12, TargetIndex=13, PathLength=14;
+const el = id => document.getElementById(id);
+let obstacleMode = false, timer = null;
+
+// Each length key is followed by its item key.
+function list(key) {
+  return Array.from({length:readState(key)}, (_,i) => readState(key+1, i));
 }
-function say(label,message,tone=''){
- el('status').textContent=label;
- el('status').className=tone;
- el('message').textContent=message;
+
+function showList(id, values, active=-1) {
+  const row = el(id);
+  row.innerHTML = values.map((value,i) => {
+    let style = i === active ? 'active' : '';
+    if (id === 'queue' && value <= 20) style = 'danger';
+    return '<b class="'+style+'">'+value+(id === 'queue' ? ' cm' : '')+'</b>';
+  }).join(id === 'route' ? ' → ' : '') || 'Empty';
+  if (id === 'stack') row.scrollLeft = row.scrollWidth;
+  if (id === 'route') {
+    const target = row.querySelector('.active') || row.lastElementChild;
+    row.scrollLeft = target.offsetLeft - row.offsetLeft - row.clientWidth/2;
+  }
 }
-function drawTree(ids){
- el('inorder').textContent=ids.join(' · ')||'—';
- if(!ids.length){el('tree').innerHTML='<p class="empty">Select Obstacles and tap a cell to add a cone.</p>';return}
- let edges='',nodes='',depth=0;
- const dx=Math.max(38,Math.min(80,Math.floor((el('tree').clientWidth-40)/Math.max(1,ids.length-1))));
- function visit(id,level,parentX,parentY){
-  if(!id)return;
-  const x=20+ids.indexOf(id)*dx,y=17+level*41;
-  depth=Math.max(depth,level);
-  if(level)edges+='<line x1="'+parentX+'" y1="'+parentY+'" x2="'+x+'" y2="'+y+'" stroke="#ceac8a" stroke-width="1.8"/>';
-  nodes+='<g transform="translate('+x+' '+y+')"><circle r="15" fill="'+(level?'#fff2e1':'#ab540e')+'" stroke="'+(level?'#eaaa67':'#ab540e')+'"/><text text-anchor="middle" y="4.5" font-weight="600" font-size="13" fill="'+(level?'#904407':'white')+'">'+id+'</text></g>';
-  visit(read(9,id),level+1,x,y);
-  visit(read(10,id),level+1,x,y);
- }
- visit(read(8),0);
- el('tree').innerHTML='<svg role="img" aria-label="Obstacle tree rooted at '+read(8)+'" width="'+(40+(ids.length-1)*dx)+'" height="'+(34+41*depth)+'">'+edges+nodes+'</svg>';
+
+function draw() {
+  const route = list(RouteLength), path = list(PathLength), history = list(HistoryLength);
+  const current = readState(Current), target = readState(Target);
+  for (let n=1; n<=25; n++) {
+    const cell = el('cell-'+n);
+    const stop = n !== 1 && route.includes(n), blocked = readState(IsObstacle,n);
+    const icon = n === current ? 'rover' : blocked ? 'cone' : '';
+    cell.className = (stop && n !== current ? 'stop ' : '') +
+                     (blocked ? 'blocked' : path.includes(n) && n !== current ? 'path' : '');
+    cell.innerHTML = '<span>'+n+'</span>' + (icon ? '<svg><use href="#'+icon+'"/></svg>' : '');
+    cell.setAttribute('aria-label','Cell '+n+(stop?', waypoint':'')+(icon?', '+icon:''));
+  }
+  showList('route',route,readState(TargetIndex));
+  showList('queue',list(QueueLength));
+  showList('inorder',list(TreeSize));
+  showList('stack',history,history.length-1);
+  el('target').textContent = target ? 'Next waypoint '+target : route.length === 1 ? 'Choose a waypoint' : 'Route complete';
+  const moves = history.length-1;
+  el('current').textContent = 'Current cell '+current+' · '+moves+(moves === 1 ? ' move' : ' moves');
+  el('run').textContent = timer ? 'Pause' : 'Run';
+  el('run').disabled = !target;
+  el('step').disabled = !!timer || !target;
+  el('back').disabled = history.length === 1;
 }
-const x=n=>(n-1)%5*100+50,y=n=>Math.floor((n-1)/5)*100+50;
-function lineFor(ids,done){
- if(ids.length<2)return '';
- return '<polyline points="'+ids.map(n=>x(n)+','+y(n)).join(' ')+'" stroke="'+(done?'#59bc98':'#82ebbf')+'" fill="none" stroke-width="'+(done?4:3)+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(done?'none':'5 8')+'" vector-effect="non-scaling-stroke"/>';
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
 }
-function drawMap(history,path,snap,slow){
- const pos=read(0),finish=route[route.length-1];
- for(let n=1;n<=25;n++){
-  const stop=route.includes(n),block=read(7,n),here=n===pos;
-  const btn=cells[n];
-  btn.className=['cell',path.includes(n)?'planned':'',history.includes(n)?'visited':'',stop?'stop':'',here?'current':'',block?'block':'',block&&stop?'stranded':''].join(' ');
-  const name='Cell '+n+(here?', rover':'')+(stop?(n===1?', start':n===finish?', finish':', waypoint'):'')+(block?', obstacle':'');
-  btn.setAttribute('aria-label',name);
-  btn.title=name;
-  btn.innerHTML='<span class="num">'+n+'</span>'+(here?'':block?picture('cone')+(stop?'<span class="target"></span>':''):stop?(finish===n&&n!==1?picture('flag','flag'):'<span class="target"></span>'):'');
- }
- el('path').innerHTML=lineFor(history,true)+lineFor(path,false);
- const bot=el('bot');
- bot.className=snap?'snap':slow?'slow':'';
- bot.style.left=x(pos)/5+'%';bot.style.top=y(pos)/5+'%';
+
+function act(op, value=0) {
+  if (op !== Step) pause();
+  const next = readState(NextCell), hasReading = readState(QueueLength) > 0;
+  const result = command(op,value);
+  const target = readState(Target), distance = readState(LastDistance);
+  let message = 'Tap a cell to add or remove a waypoint. Edits restart the route.';
+  if (op === Demo || op === Reset) {
+    setMode(false, false);
+    el('cm').value = '';
+    message = op === Demo ? 'Press Step to move one cell or Run to follow the route.' : 'Tap cells in order to build a route from cell 1.';
+  }
+  if (op === ToggleObstacle) message = 'Tap a cell to add or remove an obstacle.';
+  if (op === Enqueue) message = value+' cm added to the queue.';
+  if (op === Backtrack) message = 'Backtracked to cell '+readState(Current)+'.';
+  if (result === Moved) {
+    message = target ? 'Moved to cell '+next+'.' : 'Route complete at cell '+next+'.';
+    if (hasReading) message = distance+' cm. '+message;
+  }
+  if (target && !readState(NextCell)) message = 'No path to cell '+target+'. Remove an obstacle to continue.';
+  if (result === ObstacleDetected) message = distance+' cm. Stopped before cell '+next+'. '+(readState(NextCell) ? 'Run again to take the detour.' : 'No path available.');
+  if (result === ProtectedCell) message = op === Step ? 'Stopped. Cell '+next+' is in the movement history.' : 'That cell is protected.';
+  if (result === Invalid) message = op === Enqueue ? 'Sensor queue full.' : 'Cannot make this change.';
+  if (result !== Moved || !target || !readState(NextCell)) pause();
+  el('status').textContent = message;
+  draw();
+  return result;
 }
-function draw(snap=false,slow=false){
- route=list(1);
- const queue=list(3),history=list(5),ids=list(11),path=list(18),target=read(13),index=read(17);
- drawMap(history,path,snap,slow);
- el('route').innerHTML=route.map((id,i)=>'<span class="node '+(i===Math.min(index,route.length-1)?'active':'')+'">'+id+'</span>').join(icon('arrow'));
- const active=el('route').querySelector('.active');
- el('route').scrollLeft=active.getBoundingClientRect().left-el('route').getBoundingClientRect().left+el('route').scrollLeft-el('route').clientWidth/2;
- el('wayCount').innerHTML='<strong>'+route.length+'</strong> '+(route.length===1?'waypoint':'waypoints');
- el('next').innerHTML=target?'Next waypoint <strong>'+target+'</strong>':route.length>1?'All waypoints reached':'Tap a cell to add a waypoint';
- el('queue').innerHTML=queue.length?'<span class="now">Front</span>'+queue.map(v=>'<span class="node '+(v<=20?'alert':v<=50?'yellow':'')+'">'+v+'<small>cm</small></span>').join(''):'<span class="empty">No pending readings</span>';
- el('last').textContent='Last reading '+(read(15)<0?'—':read(15)+' cm');
- drawTree(ids);
- el('stack').innerHTML=history.map((v,i)=>'<span class="node '+(i===history.length-1?'active':'')+'">'+v+'</span>').join('')+'<span class="now">Top</span>';
- el('stack').scrollLeft=el('stack').scrollWidth;
- el('current').innerHTML='Current cell <strong>'+read(0)+'</strong>';
- el('moves').textContent=(history.length-1)+' '+(history.length===2?'move':'moves');
- el('process').disabled=!queue.length;
- el('back').disabled=history.length===1;
- el('step').disabled=running||!target;
- el('run').disabled=!target;
- el('run').innerHTML=icon(running?'pause':'play')+(running?'Pause':'Run route');
+
+function setMode(obstacles, update=true) {
+  pause();
+  obstacleMode = obstacles;
+  el('waypoint').setAttribute('aria-pressed', !obstacles);
+  el('obstacle').setAttribute('aria-pressed', obstacles);
+  if (!update) return;
+  el('status').textContent = obstacles ? 'Tap a cell to add or remove an obstacle.' : 'Tap to edit waypoints. Changes restart the route.';
+  draw();
 }
-function pause(){
- running=false;
- clearTimeout(timer);
+
+for (let n=1; n<=25; n++) {
+  const cell = document.createElement('button');
+  cell.id = 'cell-'+n;
+  cell.onclick = () => act(obstacleMode ? ToggleObstacle : list(RouteLength).includes(n) ? RemoveWaypoint : AddWaypoint, n);
+  el('grid').append(cell);
 }
-function blocked(){
- const t=read(13);
- if(t&&read(7,t))return 'Select Obstacles and tap cell '+t+' to clear the waypoint.';
- return 'Select Obstacles and tap a cone to open a path to waypoint '+t+'.';
-}
-function act(op,arg=0,auto=false){
- if(!auto)pause();
- const prev=read(0),code=command(op,arg),cell=read(0),target=read(13),next=read(14),distance=read(15),hit=read(16);
- if(code===0){
-  if(op===9)say('Ready','Run the demo or tap a cell to edit the waypoint list.');
-  if(op===0)say('Ready','Tap cells in order to create a new route from cell 1.');
-  if(op===8)say('Ready','Returned to cell 1 and cleared the sensor queue.');
-  if(op===3)say('Queued',arg+' cm added. Step uses the oldest reading first.','busy');
-  if(op===5)say('Updated','Obstacle '+(hit?'added at':'removed from')+' cell '+arg+'.');
-  if(op===1||op===2)say('Updated','Waypoint '+arg+(op===1?' added.':' removed.')+(prev!==1?' Returned to cell 1.':''));
-  if([0,8,9].includes(op))el('cm').value='';
-  if([0,9].includes(op))setMode('waypoint',false);
-  if(target&&!next&&op!==3)say('Blocked',blocked(),'warn');
-  else if([1,5].includes(op)&&read(7,arg)&&list(1).includes(arg))say('Blocked','Waypoint '+arg+' is blocked. Select Obstacles and tap it to clear.','warn');
- }else if(code===1||code===2){
-  if(!target)say('Finished','Route complete. Reached cell '+cell+'.');
-  else if(!next)say('Blocked',blocked(),'warn');
-  else if(code===2)say('Slow',distance+' cm detected. Moved slowly to cell '+cell+'.','warn');
-  else say(auto?'Running':'Moved','Cell '+prev+' → '+cell+'. Next step to cell '+next+'.',auto?'busy':'');
- }else if(code===3){
-  say('Stopped',distance+' cm detected. Cell '+hit+' blocked. '+(next?'Run again to follow the detour.':blocked()),'warn');
- }else if(code===4)say('Safe',distance+' cm. The path to cell '+next+' is clear.');
- else if(code===5)say('Slow',distance+' cm. Approach cell '+next+' slowly.','warn');
- else if(code===6)say('No target','Select Waypoints and tap a cell to extend the route.');
- else if(code===7)say('Blocked',blocked(),'warn');
- else if(code===8)say('Empty','Add a sensor reading first.');
- else if(code===9)say('At start','There is no earlier position.');
- else if(code===12)say('Full',op===3?'Queue full. Process a reading first.':'History full. Backtrack or restart.','err');
- else if(code===13){
-  if(hit)say('Stopped',distance+' cm at cell '+hit+'. It is in history, so no cone was added.','warn');
-  else say('Protected',arg===1?'Cell 1 is the fixed starting point.':'Cell '+arg+' is in movement history. Backtrack or restart to free it.','warn');
- }else if(code===15)say('Backtracked','Returned from cell '+prev+' to cell '+cell+'.');
- else say('Check input','Choose a valid cell or enter a whole distance from 0 to 999 cm.','err');
- if(auto&&running&&(code===1||code===2)&&target&&next)timer=setTimeout(()=>act(6,0,true),code===2?1700:950);
- else pause();
- draw([0,1,2,8,9].includes(op),code===2);
-}
-function setMode(name,show=true){
- mode=name;
- for(const id of ['waypoint','obstacle'])el(id).setAttribute('aria-pressed',String(id===name));
- if(show){
-  pause();draw();
-  say('Editing',name==='waypoint'?'Tap a cell to add or remove a waypoint. Edits restart the route.':'Tap a cell to add a cone. Tap a cone to remove it.','busy');
- }
-}
-el('waypoint').onclick=()=>setMode('waypoint');
-el('obstacle').onclick=()=>setMode('obstacle');
-el('run').onclick=()=>{
- if(running){pause();draw();say('Paused','At cell '+read(0)+'. Run to resume or Step to move once.');}
- else{running=true;act(6,0,true)}
+
+el('waypoint').onclick = () => setMode(false);
+el('obstacle').onclick = () => setMode(true);
+el('demo').onclick = () => act(Demo);
+el('clear').onclick = () => act(Reset);
+el('back').onclick = () => act(Backtrack);
+el('step').onclick = () => act(Step);
+el('run').onclick = () => {
+  if (timer) {
+    pause();
+    el('status').textContent = 'Paused at cell '+readState(Current)+'.';
+    draw();
+  } else {
+    timer = setInterval(() => act(Step), 700);
+    act(Step);
+  }
 };
-for(const [id,op] of Object.entries({clear:0,demo:9,rewind:8,process:4,step:6,back:7}))el(id).onclick=()=>act(op);
-el('sensorForm').onsubmit=e=>{
- e.preventDefault();
- const raw=el('cm').value.trim();
- if(!/^\d{1,3}$/.test(raw)){
-  pause();draw();say('Invalid','Enter a whole number from 0 to 999 cm.','err');el('cm').focus();return;
- }
- const count=read(3);
- act(3,Number(raw));
- if(read(3)>count)el('cm').value='';
+el('sensorForm').onsubmit = event => {
+  event.preventDefault();
+  if (act(Enqueue,el('cm').valueAsNumber) !== Invalid) el('cm').value = '';
 };
-el('guide').onclick=()=>{
- if(running){pause();draw();say('Paused','Run to resume from cell '+read(0)+'.')}
- el('help').showModal();
-};
-window.addEventListener('resize',()=>drawTree(list(11)));
-act(9);
-})();
+act(Demo);
 </script>
 </body>
 </html>
