@@ -45,18 +45,12 @@ The rover uses one queued reading when a step is possible. **0–20 cm** stops i
 | [MovementStack.h](MovementStack.h) | Stack of visited cells and waypoint indices for backtracking |
 | [PathFinder.h](PathFinder.h) | Shortest path to the current waypoint |
 | [engine.cpp](engine.cpp) | Applies commands and exposes the rover state to both interfaces |
-| [main.cpp](main.cpp) and [ui.html](ui.html) | Terminal menu and browser interface |
+| [main.cpp](main.cpp) and [index.html](index.html) | Terminal menu and browser interface |
 
-## Rebuild and test
+## Editing the project
 
-After changing C++ or `ui.html`, run `python3 build.py` with Zig 0.13 on PATH, or Clang with `wasm-ld`. It rebuilds `engine.wasm` and embeds it in `index.html`. Edit the source template instead of the generated page.
+Edit the interface directly in `index.html`. Its first script holds the compiled engine. The second script handles the controls and grid.
 
-For the optional checks on Linux, install g++ and Node.js. If needed, run `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium` for the browser test.
+After changing the C++ engine or its headers, run `python3 build.py` with Zig 0.13 on PATH, or Clang with `wasm-ld`. This refreshes the engine inside `index.html` and preserves your interface edits. The terminal and browser use the same C++ source.
 
-```sh
-sh qa/test.sh
-node qa/parity.cjs
-node qa/ui.cjs
-```
-
-The first command runs the C++ tests and builds the reference program. The second compares native and WebAssembly results. The third exercises the browser controls. Set `CHROMIUM_PATH` if Chromium is installed in a custom location.
+The [report](REPORT.md#reproducible-checks) includes four short checks you can run by hand.

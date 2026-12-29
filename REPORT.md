@@ -8,7 +8,7 @@ How can a rover reach a sequence of destinations when it discovers an obstacle h
 
 ## How a move works
 
-The [console](main.cpp) and [browser](ui.html) share a [C++ engine](engine.cpp). The **route** records required stops, the **path** shows how to reach the next stop, and the **history** records the moves already made.
+The [console](main.cpp) and [browser](index.html) share a [C++ engine](engine.cpp). The **route** records required stops, the **path** shows how to reach the next stop, and the **history** records the moves already made.
 
 | Structure | Purpose |
 | --- | --- |
@@ -76,4 +76,4 @@ Start each check with **Clear**.
 
 ### Verification results
 
-All four checks above passed in the console. The [automated checks](qa/) also passed with address and undefined-behaviour sanitizers enabled for the C++ tests. The native and WebAssembly builds returned identical states for 10,000 commands. Chromium tests covered seven viewport sizes from 320 to 1440 pixels wide, with the full interaction sequence at 390 and 1440 pixels.
+All four checks above passed in the console. The [automated checks used for this build](https://github.com/lasandumanujaya/RoverLab-EC3202/tree/688ef43aed5d77cf4559c8e7cf5968f0a4986abe/qa) also passed with address and undefined-behaviour sanitizers enabled for the C++ tests. The native and WebAssembly builds returned identical states for 10,000 commands. Chromium tests covered seven viewport sizes from 320 to 1440 pixels wide, with the full interaction sequence at 390 and 1440 pixels.

@@ -7,7 +7,3 @@ __pycache__/
 .env
 .env.*
 /rover
-/qa/core
-/qa/reference
-/qa/*.png
-/qa/browser/
